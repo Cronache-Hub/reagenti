@@ -47,6 +47,22 @@ a{color:var(--pet2)}
 .tb{border:0;border-radius:14px;min-height:44px;padding:0 14px;background:rgb(255 255 255/.14);color:#fff;font-weight:600;display:inline-flex;gap:7px;align-items:center;white-space:nowrap;flex:none}
 .tb svg{width:18px;height:18px}
 .tb .n{background:var(--amb);color:#231a05;border-radius:99px;font-size:12px;padding:0 7px;line-height:20px}
+.th{position:relative}
+.bdg{position:absolute;right:3px;bottom:3px;width:22px;height:22px;border-radius:50%;background:#6a3fb0;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)}
+.bdg svg{width:14px;height:14px}
+.rar svg{width:11px;height:11px;vertical-align:-1px;margin-right:3px}
+.tag.sint{background:color-mix(in srgb,#6a3fb0 16%,var(--card));color:light-dark(#4b2a85,#cbb5f5);display:inline-flex;gap:5px;align-items:center}
+.tag.sint svg,.tag.rr svg{width:13px;height:13px}
+.tag.rr{display:inline-flex;gap:5px;align-items:center}
+.tag.mat{background:color-mix(in srgb,var(--pet) 14%,var(--card));color:var(--pet2)}
+.tabs{max-width:1200px;width:100%;margin:auto;display:flex;gap:4px;background:rgb(255 255 255/.12);border-radius:14px;padding:4px}
+.tabs button{flex:1;border:0;background:none;color:rgb(255 255 255/.85);border-radius:10px;min-height:38px;font-weight:600;font-size:14.5px;white-space:nowrap}
+.tabs button em{font-style:normal;font-weight:500;opacity:.75;font-size:12.5px}
+.tabs button[aria-selected=true]{background:#fff;color:var(--pet)}
+/* rari: fondo cangiante leggero, il testo resta leggibile */
+.raro-bg,.rc.raro-bg,.box.raro-bg{background:linear-gradient(115deg,var(--card) 0%,color-mix(in srgb,#ff9ad5 16%,var(--card)) 22%,color-mix(in srgb,#8fe3ff 18%,var(--card)) 44%,color-mix(in srgb,#ffe08a 20%,var(--card)) 66%,color-mix(in srgb,#b9a6ff 16%,var(--card)) 84%,var(--card) 100%);background-size:280% 100%;animation:cangia 9s ease-in-out infinite alternate}
+@keyframes cangia{from{background-position:0% 50%}to{background-position:100% 50%}}
+@media (prefers-reduced-motion:reduce){.raro-bg{animation:none;background-position:40% 50%}}
 .frow{max-width:1200px;width:100%;margin:auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:-2px}
 .frow::-webkit-scrollbar{display:none}
 .frow:empty{display:none}
@@ -262,11 +278,12 @@ button.frow2:active{background:var(--card2)}
   <div class="toprow">
     <div class="brand">
       <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="9" fill="#fff" opacity=".16"/><path d="M12 7h6M13 7v6l-5 8.5A2 2 0 0 0 9.7 24h10.6a2 2 0 0 0 1.7-2.5L17 13V7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.2 19h9.6l1.4 2.6a1 1 0 0 1-.9 1.4H9.7a1 1 0 0 1-.9-1.4z" fill="#d48f1f"/><circle cx="14" cy="16.5" r="1.1" fill="#e8907c"/></svg>
-      <span class="l">Reagenti</span>
+      <span class="l">Archivio</span>
     </div>
     <span id="sync" class="pill">…</span>
     <button class="ib" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
+  <div class="tabs" id="tabs" role="tablist"><button role="tab" data-cat="reagente">Reagenti <em></em></button><button role="tab" data-cat="materiale">Materiali speciali <em></em></button></div>
   <div class="srow">
     <div class="search">
       <svg class="lens" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -297,6 +314,8 @@ const IC = {
   list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
   sync: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/></svg>',
+  sint: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><circle cx="12" cy="12" r="3"/></svg>',
+  stella: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.6L21 10l-5.6 4 2 7-5.4-4-5.4 4 2-7L3 10l6.8-1.4z"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
   pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
   xls: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>',
@@ -319,11 +338,16 @@ const CAMPI = [
 const CF = Object.fromEntries(CAMPI.map(c => [c.k, c]));
 // «Tutti» / «Tutte» valgono per ogni elemento o via
 const JOLLY = { elemento: 'Tutti', via: 'Tutte' };
-const vals = (r, k) => k === 'stato' ? [r.stato === 'da sistemare' ? 'Da sistemare' : 'Completo'] : Array.isArray(r[k]) ? r[k] : r[k] ? [r[k]] : [];
+const vals = (r, k) => k === 'stato' ? [r.stato === 'da sistemare' ? 'Da sistemare' : 'Completo'] : k === 'origine' ? [r.sintetico ? 'Sintetico' : 'Naturale'] : Array.isArray(r[k]) ? r[k] : r[k] ? [r[k]] : [];
+// voci "fisse" (non gestite nelle liste): stato della scheda e origine
+const FISSI = { stato: { l: 'Stato', v: ['Completo', 'Da sistemare'] }, origine: { l: 'Origine', v: ['Naturale', 'Sintetico'] } };
+const ordineDi = k => FISSI[k] ? FISSI[k].v : S.liste[k] || [];
+const nomeCampo = k => FISSI[k] ? FISSI[k].l : CF[k].l;
 const ECOL = { acqua: '#2f7fc1', aria: '#78a3b5', fuoco: '#c44f38', terra: '#8a6a3d', luce: '#d4a72c', buio: '#4b3f72', tutti: '#0d6a72' };
 function hue(s) { let h = 0; for (const c of norm(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
 const padre = (k, v) => ((S.padri || {})[k] || {})[v] || '';
 function colOf(k, v) {
+  if (k === 'origine') return v === 'Sintetico' ? '#6a3fb0' : '#4f9d3a';
   if (k === 'luogo') return padre(k, v) ? colOf('continente', padre(k, v)) : '#7d8b89';
   if (k === 'elemento' && ECOL[norm(v)]) return ECOL[norm(v)];
   if (k === 'rarita') return norm(v) === 'raro' ? '#d48f1f' : '#7d8b89';
@@ -339,10 +363,18 @@ function look(r) {
 const iniz = n => esc((String(n).match(/[A-Za-zÀ-ÿ]/) || ['?'])[0].toUpperCase());
 
 /* ---------- stato ---------- */
-const S = { on: true, rev: 0, liste: {}, padri: {}, reagenti: {}, ruolo: '', q: '', filtri: {}, gruppo: '', ordine: 'nome', full: null, img: {}, saving: 0 };
+const S = { cat: (() => { try { return localStorage.getItem('cdr-reagenti-sezione') === 'materiale' ? 'materiale' : 'reagente'; } catch (e) { return 'reagente'; } })(), on: true, rev: 0, liste: {}, padri: {}, reagenti: {}, ruolo: '', q: '', filtri: {}, gruppo: '', ordine: 'nome', full: null, img: {}, saving: 0 };
 try { const p = JSON.parse(localStorage.getItem('cdr-reagenti-vista') || '{}'); S.gruppo = p.gruppo || ''; S.ordine = p.ordine || 'nome'; } catch (e) { }
 const salvaVista = () => { try { localStorage.setItem('cdr-reagenti-vista', JSON.stringify({ gruppo: S.gruppo, ordine: S.ordine })); } catch (e) { } };
 const editor = () => S.ruolo === 'admin';
+// Due sezioni identiche: reagenti e materiali speciali (campo "categoria" di ogni scheda)
+const catOf = r => r && r.categoria === 'materiale' ? 'materiale' : 'reagente';
+const SEZ = {
+  reagente: { uno: 'reagente', tanti: 'reagenti', titolo: 'Reagenti', nuovo: 'Nuovo reagente', cerca: 'Cerca reagenti, effetti…' },
+  materiale: { uno: 'materiale', tanti: 'materiali', titolo: 'Materiali speciali', nuovo: 'Nuovo materiale', cerca: 'Cerca materiali, effetti…' }
+};
+const W = (c = S.cat) => SEZ[c];
+const raro = r => norm(r.rarita) === 'raro';
 
 /* ---------- server (Apps Script) ---------- */
 // Dentro Google (script.google.com) si usa google.script.run; dalla pagina su GitHub si chiama lo script via internet.
@@ -456,6 +488,7 @@ function testo(r) {
   return norm([r.nome, r.descrizione, r.aspetto, r.note, r.domini, r.referente, ...CAMPI.flatMap(c => vals(r, c.k))].join(' '));
 }
 function passa(r, salta) {
+  if (catOf(r) !== S.cat) return false;
   for (const [k, sel] of Object.entries(S.filtri)) {
     if (k === salta || !sel.length) continue;
     const v = vals(r, k);
@@ -484,25 +517,29 @@ const nFiltri = () => Object.values(S.filtri).reduce((a, x) => a + x.length, 0);
 /* ---------- lista ---------- */
 function card({ id, r }) {
   const sub = [r.tipo, (r.elemento || []).join('/'), r.divinita].filter(Boolean).join(' · ');
-  const th = r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy">` : iniz(r.nome);
-  return `<button class="rc" data-id="${esc(id)}" style="${look(r)}"><span class="th">${th}</span>
+  const th = (r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy">` : iniz(r.nome)) + (r.sintetico ? `<span class="bdg" title="Sintetico">${IC.sint}</span>` : '');
+  return `<button class="rc${raro(r) ? ' raro-bg' : ''}" data-id="${esc(id)}" style="${look(r)}"><span class="th">${th}</span>
     <span class="rb"><strong>${esc(r.nome)}</strong><small>${esc(sub || '—')}</small>${r.stato === 'da sistemare' ? '<small class="ds">Da sistemare</small>' : r.via ? `<small>${esc(r.via)}</small>` : ''}</span>
-    <span class="rv">${r.rarita ? `<span class="rar ${norm(r.rarita) === 'raro' ? 'raro' : ''}">${esc(r.rarita)}</span>` : ''}${r.valore != null ? `<b>${r.valore}<small>MR</small></b>` : ''}</span></button>`;
+    <span class="rv">${r.rarita ? `<span class="rar ${raro(r) ? 'raro' : ''}">${raro(r) ? IC.stella : ''}${esc(r.rarita)}</span>` : ''}${r.valore != null ? `<b>${r.valore}<small>MR</small></b>` : ''}</span></button>`;
 }
 function render() {
   $('#fab').hidden = !editor();
   const nf = nFiltri(); $('#nf').hidden = !nf; $('#nf').textContent = nf;
-  const g = S.gruppo ? (CF[S.gruppo] || { l: 'Stato' }).l : 'Raggruppa'; $('#bgl').textContent = g;
+  const g = S.gruppo ? nomeCampo(S.gruppo) : 'Raggruppa'; $('#bgl').textContent = g;
   $('#frow').innerHTML = Object.entries(S.filtri).flatMap(([k, a]) => a.map(v => `<button class="fchip" data-k="${k}" data-v="${esc(v)}">${esc(v)}<i>×</i></button>`)).join('');
-  const L = cerca(S.q), tot = Object.keys(S.reagenti).length, ds = Object.values(S.reagenti).filter(r => r.stato === 'da sistemare').length;
+  const nCat = c => Object.values(S.reagenti).filter(r => catOf(r) === c).length;
+  document.querySelectorAll('#tabs button').forEach(b => { b.setAttribute('aria-selected', b.dataset.cat === S.cat); b.querySelector('em').textContent = nCat(b.dataset.cat); });
+  $('#q').placeholder = W().cerca; $('#fab').setAttribute('aria-label', W().nuovo);
+  const mie = Object.values(S.reagenti).filter(r => catOf(r) === S.cat);
+  const L = cerca(S.q), tot = mie.length, ds = mie.filter(r => r.stato === 'da sistemare').length;
   let h = S.v < 3 ? `<div class="banner">Manca un ultimo passaggio: aggiorna il file Codice dello script (vedi guida) per attivare luoghi, esportazione e salvataggio veloce.</div>` : '';
-  h += `<div class="sum">${S.q || nf ? `<span><b>${L.length}</b> di ${tot} reagenti</span>` : `<span><b>${tot}</b> reagenti</span>${ds ? `<span>· ${ds} da sistemare</span>` : ''}`}</div>`;
-  if (!L.length) h += tot ? `<div class="empty"><b>Nessun reagente trovato</b>Prova a cambiare la ricerca o a togliere qualche filtro.</div>` : `<div class="empty"><b>L'archivio è vuoto</b>${editor() ? 'Aggiungi il primo reagente con il pulsante +.' : ''}</div>`;
+  h += `<div class="sum">${S.q || nf ? `<span><b>${L.length}</b> di ${tot} ${W().tanti}</span>` : `<span><b>${tot}</b> ${tot === 1 ? W().uno : W().tanti}</span>${ds ? `<span>· ${ds} da sistemare</span>` : ''}`}</div>`;
+  if (!L.length) h += tot ? `<div class="empty"><b>Nessun ${W().uno} trovato</b>Prova a cambiare la ricerca o a togliere qualche filtro.</div>` : `<div class="empty"><b>Ancora nessun ${W().uno}</b>${editor() ? 'Aggiungi il primo con il pulsante +.' : ''}</div>`;
   else if (!S.gruppo) h += `<div class="grid">${L.map(card).join('')}</div>`;
   else {
-    const k = S.gruppo, ordine = k === 'stato' ? ['Completo', 'Da sistemare'] : S.liste[k] || [], gr = new Map(ordine.map(v => [v, []])), senza = [];
+    const k = S.gruppo, ordine = ordineDi(k), gr = new Map(ordine.map(v => [v, []])), senza = [];
     for (const x of L) { const v = vals(x.r, k); if (!v.length) senza.push(x); v.forEach(y => { if (!gr.has(y)) gr.set(y, []); gr.get(y).push(x); }); }
-    const nome = k === 'stato' ? 'stato' : CF[k].l.toLowerCase();
+    const nome = nomeCampo(k).toLowerCase();
     for (const [v, a] of gr) if (a.length) h += `<h3 class="gtitle" style="--c:${colOf(k, v)}"><i></i>${esc(v)} <span>${CF[k] && CF[k].padre && padre(k, v) ? esc(padre(k, v)) + ' · ' : ''}${a.length}</span></h3><div class="grid">${a.map(card).join('')}</div>`;
     if (senza.length) h += `<h3 class="gtitle" style="--c:var(--line)"><i></i>Senza ${esc(nome)} <span>${senza.length}</span></h3><div class="grid">${senza.map(card).join('')}</div>`;
   }
@@ -515,6 +552,11 @@ let qt; $('#q').oninput = e => { S.q = e.target.value; $('#qx').hidden = !S.q; c
 $('#q').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 $('#qx').onclick = () => { S.q = ''; $('#q').value = ''; $('#qx').hidden = true; render(); $('#q').focus(); };
 $('#fab').onclick = () => apri({ v: 'edit', id: null });
+$('#tabs').onclick = e => {
+  const b = e.target.closest('[data-cat]'); if (!b || b.dataset.cat === S.cat) return;
+  S.cat = b.dataset.cat; try { localStorage.setItem('cdr-reagenti-sezione', S.cat); } catch (x) { }
+  S.filtri = {}; render(); scrollTo(0, 0);
+};
 
 /* ---------- fogli dal basso ---------- */
 function sheet(titolo, corpo, piede, onClose) {
@@ -546,9 +588,9 @@ function apriFiltri() {
   const bozza = JSON.parse(JSON.stringify(S.filtri));
   const draw = () => {
     const prova = S.filtri; S.filtri = bozza;
-    const campi = [...CAMPI, { k: 'stato', l: 'Stato' }];
+    const campi = [...CAMPI, { k: 'origine', l: 'Origine' }, { k: 'stato', l: 'Stato' }];
     const corpo = campi.map(c => {
-      const ordine = c.k === 'stato' ? ['Completo', 'Da sistemare'] : S.liste[c.k] || [];
+      const ordine = ordineDi(c.k);
       const conta = {}; for (const r of Object.values(S.reagenti)) if (passa(r, c.k)) vals(r, c.k).forEach(v => conta[v] = (conta[v] || 0) + 1);
       const sel = bozza[c.k] || [];
       const ch = ordine.filter(v => conta[v] || sel.includes(v)).map(v => `<button class="ch" data-k="${c.k}" data-v="${esc(v)}" aria-pressed="${sel.includes(v)}" style="--c:${colOf(c.k, v)}"><i></i>${esc(v)} <em>${conta[v] || 0}</em></button>`).join('');
@@ -556,7 +598,7 @@ function apriFiltri() {
     }).join('');
     const n = Object.values(S.reagenti).filter(r => passa(r)).length;
     S.filtri = prova;
-    const s = sheet('Filtri', corpo, `<button class="btn ghost" id="f-az">Azzera</button><button class="btn pri" id="f-ok">Mostra ${n} reagenti</button>`);
+    const s = sheet('Filtri', corpo, `<button class="btn ghost" id="f-az">Azzera</button><button class="btn pri" id="f-ok">Mostra ${n} ${W().tanti}</button>`);
     s.querySelector('.sb').onclick = e => { const b = e.target.closest('.ch'); if (!b) return; const { k, v } = b.dataset; const a = bozza[k] = bozza[k] || []; const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); if (!a.length) delete bozza[k]; const y = s.querySelector('.sb').scrollTop; draw(); $('#sheet .sb').scrollTop = y; };
     s.querySelector('#f-az').onclick = () => { for (const k in bozza) delete bozza[k]; draw(); };
     s.querySelector('#f-ok').onclick = () => { S.filtri = bozza; chiudiSheet(); render(); scrollTo(0, 0); };
@@ -565,7 +607,7 @@ function apriFiltri() {
 }
 $('#bf').onclick = apriFiltri;
 $('#bg').onclick = () => {
-  const opt = [['', 'Nessuno'], ...CAMPI.map(c => [c.k, c.l]), ['stato', 'Stato']];
+  const opt = [['', 'Nessuno'], ...CAMPI.map(c => [c.k, c.l]), ['origine', 'Origine'], ['stato', 'Stato']];
   const ord = [['nome', 'Nome A–Z'], ['val', 'Valore più alto'], ['val2', 'Valore più basso']];
   const s = sheet('Raggruppa e ordina', `<div class="fs"><h4>Raggruppa per</h4><div class="chips">${opt.map(([k, l]) => `<button class="ch" data-g="${k}" aria-pressed="${S.gruppo === k}">${l}</button>`).join('')}</div></div>
     <div class="fs"><h4>Ordina per</h4><div class="chips">${ord.map(([k, l]) => `<button class="ch" data-o="${k}" aria-pressed="${S.ordine === k}">${l}</button>`).join('')}</div></div>`);
@@ -576,7 +618,7 @@ $('#menu').onclick = () => {
   const s = sheet('Menu', `<div class="mlist">
     <div class="mh">Esporta</div>
     <button class="mi" data-m="pdf">${IC.pdf}<span>Scarica in PDF<br><small>Riepilogo e schede, pronto da stampare</small></span></button>
-    <button class="mi" data-m="xlsx">${IC.xls}<span>Scarica in Excel<br><small>Una riga per reagente, con i filtri</small></span></button>
+    <button class="mi" data-m="xlsx">${IC.xls}<span>Scarica in Excel<br><small>Una riga per scheda, con i filtri</small></span></button>
     <div class="mh">Archivio</div>
     <button class="mi" data-m="voci">${IC.list}<span>Liste e categorie<br><small>Continenti, luoghi, tipi, elementi, divinità…</small></span></button>
     <button class="mi" data-m="agg">${IC.sync}<span>Aggiorna i dati</span></button>
@@ -613,7 +655,7 @@ function indietro() {
 async function onState(st) {
   if (S.full && S.full.v === 'edit' && S.form && S.form.dirty && !S.esco) {
     push(S.full);
-    if (await conferma('Uscire senza salvare?', 'Le modifiche a questo reagente andranno perse.', 'Esci senza salvare', true)) { S.esco = 1; indietro(); }
+    if (await conferma('Uscire senza salvare?', `Le modifiche a questo ${W().uno} andranno perse.`, 'Esci senza salvare', true)) { S.esco = 1; indietro(); }
     return;
   }
   S.esco = 0; S.form = null;
@@ -646,8 +688,8 @@ function drawDet(f) {
   f.innerHTML = `<div class="fbar"><button class="rb2" data-b aria-label="Indietro">${IC.back}</button><div class="t">${esc(r.nome)}</div>${editor() ? `<button class="rb2" data-e aria-label="Modifica">${IC.edit}</button>` : ''}</div>
   <div class="fin" style="${look(r)}">${hero}
     <h1 class="dname">${esc(r.nome)}</h1>
-    <div class="dsub">${r.stato === 'da sistemare' ? '<span class="tag">Da sistemare</span>' : ''}${r.referente ? `<span>Referente: <b>${esc(r.referente)}</b></span>` : ''}</div>
-    <div class="box">${cella(CF.tipo)}${cella(CF.elemento)}${cella(CF.divinita)}${cella(CF.via)}${cella(CF.rarita)}
+    <div class="dsub">${catOf(r) === 'materiale' ? '<span class="tag mat">Materiale speciale</span>' : ''}${raro(r) ? `<span class="tag rr raro-bg">${IC.stella}Raro</span>` : ''}${r.sintetico ? `<span class="tag sint">${IC.sint}Sintetico</span>` : ''}${r.stato === 'da sistemare' ? '<span class="tag">Da sistemare</span>' : ''}${r.referente ? `<span>Referente: <b>${esc(r.referente)}</b></span>` : ''}</div>
+    <div class="box${raro(r) ? ' raro-bg' : ''}">${cella(CF.tipo)}${cella(CF.elemento)}${cella(CF.divinita)}${cella(CF.via)}${cella(CF.rarita)}
       <div><small>Valore in rame</small><span class="money">${r.valore != null ? r.valore + ' <span class="muted small">MR</span>' : '<span class="nv">—</span>'}</span></div>${cella(CF.continente)}${cella(CF.luogo)}</div>
     ${sez('Descrizione', r.descrizione)}${sez('Aspetto', r.aspetto)}${sez('Domini', r.domini)}${sez('Note', r.note, 'note')}
     ${!r.descrizione && !r.aspetto ? '<p class="muted">Descrizione e aspetto ancora da compilare.</p>' : ''}
@@ -656,7 +698,7 @@ function drawDet(f) {
   f.querySelector('[data-b]').onclick = indietro;
   const e = f.querySelector('[data-e]'); if (e) e.onclick = () => apri({ v: 'edit', id });
   f.querySelectorAll('[data-go]').forEach(b => b.onclick = () => apri({ v: 'det', id: b.dataset.go }, true));
-  f.querySelectorAll('button.v').forEach(b => b.onclick = () => { S.filtri = { [b.dataset.k]: [b.dataset.v] }; S.q = ''; $('#q').value = ''; $('#qx').hidden = true; indietro(); toast(`${CF[b.dataset.k].l}: ${b.dataset.v}`); });
+  f.querySelectorAll('button.v').forEach(b => b.onclick = () => { S.filtri = { [b.dataset.k]: [b.dataset.v] }; S.q = ''; $('#q').value = ''; $('#qx').hidden = true; indietro(); toast(`${nomeCampo(b.dataset.k)}: ${b.dataset.v}`); });
   if (r.img && !S.img[r.img] && !r.img.startsWith('tmp:')) gcall('immagine', PIN, r.img).then(s => { S.img[r.img] = s; const im = $('#dimg'); if (im && S.full && S.full.id === id) { im.src = s; im.classList.remove('blur'); } }).catch(() => { });
   // scorrimento laterale per passare al reagente vicino
   let x0 = null, y0 = 0;
@@ -671,15 +713,18 @@ function drawEdit(f) {
   const id = S.full.id;
   if (!S.form) {
     const r = id ? S.reagenti[id] : null;
-    S.form = { id, r: JSON.parse(JSON.stringify(Object.assign({}, VUOTO, r || {}))), img: null, dirty: false, padriNuovi: {} };
+    S.form = { id, r: JSON.parse(JSON.stringify(Object.assign({}, VUOTO, { categoria: S.cat }, r || {}))), img: null, dirty: false, padriNuovi: {} };
+    if (S.form.r.categoria !== 'materiale') S.form.r.categoria = 'reagente';
     CAMPI.forEach(c => { const v = S.form.r[c.k]; if (c.multi && !Array.isArray(v)) S.form.r[c.k] = v ? [v] : []; });
   }
   const F = S.form, r = F.r;
   const riga = c => { const v = vals(r, c.k); return `<button type="button" class="frow2" data-pick="${c.k}"><span class="fl">${esc(c.l)}</span><span class="fv">${v.length ? v.map(x => `<span class="pv2" style="--c:${colOf(c.k, x)}"><i></i>${esc(x)}</span>`).join('') : '<span class="ph">Scegli</span>'}</span>${IC.chev}</button>`; };
   const anteprima = F.img === false ? '' : F.img ? F.img.thumb : r.thumb || '';
-  f.innerHTML = `<div class="fbar"><button class="rb2" data-b aria-label="Annulla">${IC.back}</button><div class="t on">${id ? 'Modifica reagente' : 'Nuovo reagente'}</div><button class="rb2 pri" data-s>Salva</button></div>
+  f.innerHTML = `<div class="fbar"><button class="rb2" data-b aria-label="Annulla">${IC.back}</button><div class="t on">${id ? 'Modifica ' + W(catOf(r)).uno : W(catOf(r)).nuovo}</div><button class="rb2 pri" data-s>Salva</button></div>
   <div class="fin">
     <section class="fcard"><div class="fx2"><span>Nome</span><input type="text" data-f="nome" value="${esc(r.nome)}" placeholder="Es. Radice di Mandragola" autocapitalize="words"></div>
+      <div class="fx2"><span>Sezione</span><div class="seg" data-cat><button type="button" data-v="reagente" aria-pressed="${r.categoria !== 'materiale'}">Reagente</button><button type="button" data-v="materiale" aria-pressed="${r.categoria === 'materiale'}">Materiale speciale</button></div></div>
+      <div class="fx2"><span>Origine</span><div class="seg" data-sint><button type="button" data-v="" aria-pressed="${!r.sintetico}">Naturale</button><button type="button" data-v="1" aria-pressed="${!!r.sintetico}">Sintetico</button></div></div>
       <div class="fx2"><span>Scheda</span><div class="seg" data-stato><button type="button" data-v="completo" aria-pressed="${r.stato !== 'da sistemare'}">Completa</button><button type="button" class="amb" data-v="da sistemare" aria-pressed="${r.stato === 'da sistemare'}">Da sistemare</button></div></div></section>
     <h4 class="fh">Caratteristiche</h4>
     <section class="fcard">${['tipo', 'elemento', 'divinita', 'via', 'rarita'].map(k => riga(CF[k])).join('')}
@@ -696,11 +741,13 @@ function drawEdit(f) {
       <div class="fx2"><span>Immagine</span><div class="imgf"><div class="pv">${anteprima ? `<img src="${esc(anteprima)}" alt="">` : 'Nessuna'}</div>
       <div class="bt"><label class="btn sm ghost">${anteprima ? 'Cambia' : 'Scegli o scatta'}<input type="file" accept="image/*" id="ifile" hidden></label>${anteprima ? '<button type="button" class="btn sm dan" data-ri>Togli</button>' : ''}</div></div></div></section>
     <button type="button" class="btn pri wide" data-s2>Salva</button>
-    ${id ? `<button type="button" class="btn dan wide" data-del style="margin-top:12px">Elimina questo reagente</button>` : ''}
+    ${id ? `<button type="button" class="btn dan wide" data-del style="margin-top:12px">Elimina questo ${W(catOf(r)).uno}</button>` : ''}
   </div>`;
   const dirty = () => { F.dirty = true; };
   const redraw = () => { const y = f.scrollTop; drawEdit(f); f.scrollTop = y; };
   f.querySelectorAll('[data-f]').forEach(el => el.oninput = () => { const k = el.dataset.f; r[k] = k === 'valore' ? (el.value === '' ? null : +el.value) : el.value; dirty(); });
+  f.querySelector('[data-sint]').onclick = e => { const b = e.target.closest('button'); if (!b) return; r.sintetico = !!b.dataset.v; dirty(); f.querySelectorAll('[data-sint] button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  f.querySelector('[data-cat]').onclick = e => { const b = e.target.closest('button'); if (!b) return; r.categoria = b.dataset.v; dirty(); f.querySelectorAll('[data-cat] button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
   f.querySelector('[data-stato]').onclick = e => { const b = e.target.closest('button'); if (!b) return; r.stato = b.dataset.v; dirty(); f.querySelectorAll('[data-stato] button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
   f.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => scegliValori(CF[b.dataset.pick], () => { dirty(); redraw(); }));
   f.querySelector('#ifile').onchange = async e => {
@@ -714,7 +761,7 @@ function drawEdit(f) {
   f.querySelector('[data-s2]').onclick = () => salvaForm(f);
   const del = f.querySelector('[data-del]');
   if (del) del.onclick = async () => {
-    if (!await conferma('Eliminare il reagente?', `<b>${esc(r.nome)}</b> sparirà dall'archivio per tutti.`, 'Elimina', true)) return;
+    if (!await conferma(`Eliminare il ${W(catOf(r)).uno}?`, `<b>${esc(r.nome)}</b> sparirà dall'archivio per tutti.`, 'Elimina', true)) return;
     const img = S.reagenti[id] && S.reagenti[id].img;
     delete S.reagenti[id]; F.dirty = false; toast('Reagente eliminato'); S.full = null; S.form = null; indietro();
     if (img && !img.startsWith('tmp:')) invia('eliminaReagente', id).catch(() => { }); else salva([id]);
@@ -790,9 +837,9 @@ function riduci(file, max, q, quadrata) {
 }
 async function salvaForm(f) {
   const F = S.form, r = F.r;
-  if (!r.nome.trim()) { toast('Scrivi il nome del reagente'); f.querySelector('[data-f=nome]').focus(); return; }
+  if (!r.nome.trim()) { toast(`Scrivi il nome del ${W(catOf(r)).uno}`); f.querySelector('[data-f=nome]').focus(); return; }
   const doppio = Object.entries(S.reagenti).find(([k, x]) => k !== F.id && norm(x.nome).trim() === norm(r.nome).trim());
-  if (doppio && !await conferma('Nome già usato', `Esiste già un reagente chiamato <b>${esc(doppio[1].nome)}</b>. Salvo lo stesso?`, 'Salva lo stesso')) return;
+  if (doppio && !await conferma('Nome già usato', `Esiste già una scheda chiamata <b>${esc(doppio[1].nome)}</b>. Salvo lo stesso?`, 'Salva lo stesso')) return;
   const id = F.id || 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const vecchio = S.reagenti[id] || {};
   const nuovo = Object.assign({}, r, { nome: r.nome.trim(), img: F.img === false ? '' : vecchio.img || '', thumb: F.img === false ? '' : F.img ? F.img.thumb : vecchio.thumb || '' });
@@ -817,12 +864,12 @@ const CAT = [
   { k: 'tipo' }, { k: 'elemento' }, { k: 'divinita' }, { k: 'via' }, { k: 'rarita' }
 ];
 const usi = (k, v) => Object.values(S.reagenti).filter(r => vals(r, k).includes(v)).length;
-const nUsi = n => n ? `${n} ${n === 1 ? 'reagente' : 'reagenti'}` : 'non usata';
+const nUsi = n => n ? `${n} ${n === 1 ? 'scheda' : 'schede'}` : 'non usata';
 function drawVoci(f) {
   const k = S.full.k;
   if (!k) {
     f.innerHTML = `<div class="fbar"><button class="rb2" data-b aria-label="Indietro">${IC.back}</button><div class="t on">Liste e categorie</div></div>
-    <div class="fin"><p class="muted" style="margin:4px 0 16px">Qui aggiungi, rinomini o elimini le voci che compaiono quando compili un reagente.</p>
+    <div class="fin"><p class="muted" style="margin:4px 0 16px">Qui aggiungi, rinomini o elimini le voci che compaiono quando compili un reagente o un materiale. Valgono per tutte e due le sezioni.</p>
     <div class="mlist">${CAT.map(x => { const c = CF[x.k], n = (S.liste[x.k] || []).length, nl = (S.liste.luogo || []).length; return `<button class="mi" data-k="${x.k}">${IC.list}<span>${esc(x.l || c.p)}<br><small>${x.k === 'continente' ? `${n} continenti · ${nl} luoghi` : `${n} voci`}</small></span>${IC.chev}</button>`; }).join('')}</div></div>`;
     f.querySelector('[data-b]').onclick = indietro;
     f.querySelectorAll('[data-k]').forEach(b => b.onclick = () => apri({ v: 'voci', k: b.dataset.k }));
@@ -928,7 +975,7 @@ function azioniVoce(k, v) {
     k === 'luogo' ? ['inc', IC.swap, 'Trasforma in continente'] : null,
     k !== 'luogo' && i > 0 ? ['up', IC.up, 'Sposta più in alto'] : null,
     k !== 'luogo' && i < l.length - 1 ? ['down', IC.down, 'Sposta più in basso'] : null,
-    n ? ['show', IC.list, 'Mostra i reagenti', nUsi(n)] : null,
+    n ? ['show', IC.list, 'Mostra le schede', nUsi(n)] : null,
     ['del', IC.del, 'Elimina', '', 1]
   ].filter(Boolean);
   const s = sheet(v, `<p class="muted" style="margin:-6px 0 0">${esc(c.l)}${k === 'luogo' && padre('luogo', v) ? ' di ' + esc(padre('luogo', v)) : ''} · ${nUsi(n)}</p><div class="mlist">${voci.map(([a, ic, t, sub, d]) => `<button class="mi${d ? ' dan' : ''}" data-a="${a}">${ic}<span>${t}${sub ? `<br><small>${esc(sub)}</small>` : ''}</span></button>`).join('')}</div>`);
@@ -944,7 +991,7 @@ function azioniVoce(k, v) {
     if (a === 'inc' && await conferma(`Trasformare «${v}» in continente?`, `Diventa un continente.` + (n ? ` Nei ${nUsi(n)} che lo usano passa da Luogo a Continente.` : ''), 'Trasforma')) VOCI.inContinente(v);
     if (a === 'up' || a === 'down') { const m = [...l], j = a === 'up' ? i - 1 : i + 1; [m[i], m[j]] = [m[j], m[i]]; VOCI.ordina(k, m); }
     if (a === 'show') { S.filtri = { [k]: [v] }; S.q = ''; $('#q').value = ''; $('#qx').hidden = true; S.full = null; history.go(-2); setTimeout(() => { if (S.full) onState(null); else render(); }, 400); }
-    if (a === 'del' && await conferma(`Eliminare «${v}»?`, (n ? `Verrà tolta anche da ${nUsi(n)}.` : 'Nessun reagente la usa.') + (figli.length ? ` I suoi ${figli.length} luoghi restano, senza continente.` : ''), 'Elimina', true)) VOCI.elimina(k, v);
+    if (a === 'del' && await conferma(`Eliminare «${v}»?`, (n ? `Verrà tolta anche da ${nUsi(n)}.` : 'Nessuna scheda la usa.') + (figli.length ? ` I suoi ${figli.length} luoghi restano, senza continente.` : ''), 'Elimina', true)) VOCI.elimina(k, v);
   };
 }
 // a quale continente appartiene un luogo
@@ -959,12 +1006,12 @@ function sceglPadre(c, v, titolo, escludi) {
 /* ---------- esportazione in PDF ed Excel ---------- */
 // Il file lo prepara lo script su Drive (cartella "Esportazioni"); qui si scarica.
 const oggi = () => new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
-const COLX = [['nome', 'Nome', 190], ['stato', 'Scheda', 90], ['continente', 'Continente', 120], ['luogo', 'Luogo', 120], ['tipo', 'Tipo', 85], ['elemento', 'Elemento', 95], ['divinita', 'Divinità', 95], ['via', 'Via alchemica', 105], ['rarita', 'Rarità', 70], ['valore', 'Valore in rame', 80], ['descrizione', 'Descrizione', 380], ['aspetto', 'Aspetto', 220], ['domini', 'Domini', 140], ['referente', 'Referente', 90], ['note', 'Note', 240]];
-const cellaX = (r, k) => k === 'valore' ? (r.valore ?? '') : k === 'stato' ? (r.stato === 'da sistemare' ? 'Da sistemare' : 'Completa') : Array.isArray(r[k]) ? r[k].join(', ') : (r[k] ?? '');
+const COLX = [['nome', 'Nome', 190], ['stato', 'Scheda', 90], ['origine', 'Origine', 80], ['continente', 'Continente', 120], ['luogo', 'Luogo', 120], ['tipo', 'Tipo', 85], ['elemento', 'Elemento', 95], ['divinita', 'Divinità', 95], ['via', 'Via alchemica', 105], ['rarita', 'Rarità', 70], ['valore', 'Valore in rame', 80], ['descrizione', 'Descrizione', 380], ['aspetto', 'Aspetto', 220], ['domini', 'Domini', 140], ['referente', 'Referente', 90], ['note', 'Note', 240]];
+const cellaX = (r, k) => k === 'origine' ? (r.sintetico ? 'Sintetico' : 'Naturale') : k === 'valore' ? (r.valore ?? '') : k === 'stato' ? (r.stato === 'da sistemare' ? 'Da sistemare' : 'Completa') : Array.isArray(r[k]) ? r[k].join(', ') : (r[k] ?? '');
 function excel(L) {
   const righe = [COLX.map(x => x[1]), ...L.map(({ r }) => COLX.map(([k]) => cellaX(r, k)))];
   const luoghi = [['Luogo', 'Continente', 'Reagenti'], ...(S.liste.luogo || []).map(v => [v, padre('luogo', v), usi('luogo', v)])];
-  const fogli = [{ nome: 'Reagenti', righe, larghezze: COLX.map(x => x[2]), aCapo: [10, 11, 12, 14], bloccaColonna: 1 }];
+  const fogli = [{ nome: W().titolo, righe, larghezze: COLX.map(x => x[2]), aCapo: [11, 12, 13, 15], bloccaColonna: 1 }];
   if (luoghi.length > 1) fogli.push({ nome: 'Luoghi', righe: luoghi, larghezze: [180, 160, 80] });
   fogli.push({ nome: 'Liste', righe: liste() , larghezze: CAMPI.map(() => 150) });
   return { fogli };
@@ -978,7 +1025,7 @@ function pdf(L, titolo) {
   const foto = (r, pt) => r.thumb
     ? `<img src="${e(r.thumb)}" width="${pt}" height="${pt}" style="width:${pt}pt;height:${pt}pt;display:block;border:0.5pt solid #c9d3d1">`
     : `<table cellspacing="0" cellpadding="0" style="width:${pt}pt;height:${pt}pt;border-collapse:collapse"><tr><td style="width:${pt}pt;height:${pt}pt;background:${col(r)}22;border:0.5pt solid ${col(r)}66;text-align:center;vertical-align:middle;font-family:Georgia,serif;font-size:${Math.round(pt * .45)}pt;color:${col(r)}">${e((String(r.nome).match(/[A-Za-zÀ-ÿ]/) || ['?'])[0].toUpperCase())}</td></tr></table>`;
-  const ds = r => r.stato === 'da sistemare' ? ' <span class="ds">da sistemare</span>' : '';
+  const ds = r => (raro(r) ? ' <span class="rr">raro</span>' : '') + (r.sintetico ? ' <span class="sn">sintetico</span>' : '') + (r.stato === 'da sistemare' ? ' <span class="ds">da sistemare</span>' : '');
   const indice = L.map(({ r }) => `<tr><td class="f">${foto(r, 20)}</td><td><b>${e(r.nome)}</b>${ds(r)}</td><td>${v(r, 'tipo')}</td><td>${v(r, 'elemento')}</td><td>${v(r, 'divinita')}</td><td>${v(r, 'via')}</td><td>${v(r, 'rarita')}</td><td class="n">${r.valore ?? '—'}</td></tr>`).join('');
   const schede = L.map(({ r }) => `<div class="r"><table class="h" cellspacing="0" cellpadding="0"><tr><td class="hf">${foto(r, 84)}</td><td class="hd">
     <h2>${e(r.nome)}${ds(r)}</h2>
@@ -996,6 +1043,8 @@ function pdf(L, titolo) {
   table.i td.f{width:20pt;padding:2pt 2pt 2pt 3pt}
   td.n{text-align:right}
   .ds{font-family:Arial,sans-serif;font-size:7.5pt;font-weight:bold;color:#8a5a0c;background:#fbeed6;padding:1pt 4pt}
+  .rr{font-family:Arial,sans-serif;font-size:7.5pt;font-weight:bold;color:#7a4f08;background:#fff3cf;padding:1pt 4pt}
+  .sn{font-family:Arial,sans-serif;font-size:7.5pt;font-weight:bold;color:#4b2a85;background:#ece4fb;padding:1pt 4pt}
   .r{page-break-inside:avoid;border-top:1pt solid #d6dedc;padding:10pt 0 4pt}
   table.h{width:100%;border-collapse:collapse;margin:0 0 6pt}
   td.hf{width:84pt;vertical-align:top;padding:0 10pt 0 0}
@@ -1007,31 +1056,31 @@ function pdf(L, titolo) {
   p{margin:0 0 4pt}.m{color:#5d6b69;font-style:italic}
   .nb{page-break-before:always}
   </style></head><body>
-  <h1>Archivio Reagenti</h1><p class="sub">Cronache della Rinascita · ${e(titolo)} · ${L.length} reagenti · aggiornato al ${oggi()}</p>
+  <h1>Archivio ${W().titolo}</h1><p class="sub">Cronache della Rinascita · ${e(titolo)} · ${L.length} ${W().tanti} · aggiornato al ${oggi()}</p>
   <h3>Riepilogo</h3><table class="i"><tr><th></th><th>Nome</th><th>Tipo</th><th>Elemento</th><th>Divinità</th><th>Via</th><th>Rarità</th><th>Valore</th></tr>${indice}</table>
   <h3 class="nb">Schede</h3>${schede}</body></html>`;
 }
 async function esporta(tipo) {
   if (!navigator.onLine || !S.on) return toast('Per esportare serve la connessione');
-  const tutti = Object.entries(S.reagenti).map(([id, r]) => ({ id, r })).sort((a, b) => a.r.nome.localeCompare(b.r.nome, 'it'));
+  const tutti = Object.entries(S.reagenti).filter(([, r]) => catOf(r) === S.cat).map(([id, r]) => ({ id, r })).sort((a, b) => a.r.nome.localeCompare(b.r.nome, 'it'));
   const visti = cerca(S.q);
-  let L = tutti, titolo = 'tutti i reagenti';
+  let L = tutti, titolo = 'tutti i ' + W().tanti;
   if ((S.q || nFiltri()) && visti.length !== tutti.length) {
     const scelta = await new Promise(ok => {
       let r = null;
-      const s = sheet('Cosa vuoi esportare?', `<div class="mlist"><button class="mi" data-e="tutti">${IC.list}<span>Tutti i reagenti<br><small>${tutti.length} reagenti</small></span></button><button class="mi" data-e="visti">${IC.list}<span>Solo quelli mostrati ora<br><small>${visti.length} reagenti, con ricerca e filtri attuali</small></span></button></div>`, '', () => ok(r));
+      const s = sheet('Cosa vuoi esportare?', `<div class="mlist"><button class="mi" data-e="tutti">${IC.list}<span>Tutti i ${W().tanti}<br><small>${tutti.length} ${W().tanti}</small></span></button><button class="mi" data-e="visti">${IC.list}<span>Solo quelli mostrati ora<br><small>${visti.length} ${W().tanti}, con ricerca e filtri attuali</small></span></button></div>`, '', () => ok(r));
       s.querySelector('.sb').onclick = e => { const b = e.target.closest('[data-e]'); if (b) { r = b.dataset.e; chiudiSheet(); } };
     });
     if (!scelta) return;
     if (scelta === 'visti') { L = [...visti].sort((a, b) => a.r.nome.localeCompare(b.r.nome, 'it')); titolo = 'selezione'; }
   }
-  const nome = `Reagenti ${new Date().toLocaleDateString('it-IT').replace(/\//g, '-')}`;
+  const nome = `${W().titolo} ${new Date().toLocaleDateString('it-IT').replace(/\//g, '-')}`;
   const s = sheet(tipo === 'pdf' ? 'Preparo il PDF…' : 'Preparo il file Excel…', `<div class="wait"><div class="spin"></div><p class="muted" style="margin:0">Può volerci qualche secondo.</p></div>`);
   try {
     const res = await gcall('esporta', PIN, tipo, nome, tipo === 'pdf' ? pdf(L, titolo) : excel(L));
     const bin = atob(res.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     const url = URL.createObjectURL(new Blob([u8], { type: res.tipo }));
-    sheet('File pronto', `<p style="margin:0"><b>${esc(res.nome)}</b> · ${L.length} reagenti</p>
+    sheet('File pronto', `<p style="margin:0"><b>${esc(res.nome)}</b> · ${L.length} ${W().tanti}</p>
       <a class="btn pri wide" href="${url}" download="${esc(res.nome)}">Scarica</a>
       <p class="muted small" style="margin:0">Una copia resta anche su Drive, nella cartella «Archivio Reagenti / Esportazioni» (<a href="${esc(res.url)}" target="_blank" rel="noopener">apri</a>, solo per chi gestisce l'archivio).</p>`);
   } catch (e) { if ($('#sheet') === s) chiudiSheet(); toast(msg(e).includes('esporta') ? 'Per esportare va aggiornato lo script (Codice).' : msg(e)); }
