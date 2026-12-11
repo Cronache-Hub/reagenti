@@ -1,6 +1,6 @@
 // Tiene una copia della pagina nel telefono: l'app si apre anche senza rete.
 // La pagina si prende prima da internet (così gli aggiornamenti arrivano subito), e solo se manca la rete dalla copia.
-const C = 'reagenti-v1';
+const C = 'reagenti-v2';
 const FILE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });

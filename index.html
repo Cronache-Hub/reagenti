@@ -970,12 +970,20 @@ function excel(L) {
   return { fogli };
 }
 function liste() { const m = Math.max(...CAMPI.map(c => (S.liste[c.k] || []).length)); return [CAMPI.map(c => c.p), ...Array.from({ length: m }, (_, i) => CAMPI.map(c => (S.liste[c.k] || [])[i] || ''))]; }
+// PDF da stampare (es. per la regia): ogni reagente ha accanto la sua immagine,
+// o un riquadro con l'iniziale nel colore dell'elemento se la foto manca.
 function pdf(L, titolo) {
   const e = esc, v = (r, k) => e(cellaX(r, k)) || '—';
-  const indice = L.map(({ r }) => `<tr><td><b>${e(r.nome)}</b>${r.stato === 'da sistemare' ? ' <span class="ds">da sistemare</span>' : ''}</td><td>${v(r, 'tipo')}</td><td>${v(r, 'elemento')}</td><td>${v(r, 'divinita')}</td><td>${v(r, 'via')}</td><td>${v(r, 'rarita')}</td><td class="n">${r.valore ?? '—'}</td></tr>`).join('');
-  const schede = L.map(({ r }) => `<div class="r"><h2>${e(r.nome)}${r.stato === 'da sistemare' ? ' <span class="ds">da sistemare</span>' : ''}</h2>
+  const col = r => ECOL[norm((r.elemento || [])[0])] || '#0d6a72';
+  const foto = (r, pt) => r.thumb
+    ? `<img src="${e(r.thumb)}" width="${pt}" height="${pt}" style="width:${pt}pt;height:${pt}pt;display:block;border:0.5pt solid #c9d3d1">`
+    : `<table cellspacing="0" cellpadding="0" style="width:${pt}pt;height:${pt}pt;border-collapse:collapse"><tr><td style="width:${pt}pt;height:${pt}pt;background:${col(r)}22;border:0.5pt solid ${col(r)}66;text-align:center;vertical-align:middle;font-family:Georgia,serif;font-size:${Math.round(pt * .45)}pt;color:${col(r)}">${e((String(r.nome).match(/[A-Za-zÀ-ÿ]/) || ['?'])[0].toUpperCase())}</td></tr></table>`;
+  const ds = r => r.stato === 'da sistemare' ? ' <span class="ds">da sistemare</span>' : '';
+  const indice = L.map(({ r }) => `<tr><td class="f">${foto(r, 20)}</td><td><b>${e(r.nome)}</b>${ds(r)}</td><td>${v(r, 'tipo')}</td><td>${v(r, 'elemento')}</td><td>${v(r, 'divinita')}</td><td>${v(r, 'via')}</td><td>${v(r, 'rarita')}</td><td class="n">${r.valore ?? '—'}</td></tr>`).join('');
+  const schede = L.map(({ r }) => `<div class="r"><table class="h" cellspacing="0" cellpadding="0"><tr><td class="hf">${foto(r, 84)}</td><td class="hd">
+    <h2>${e(r.nome)}${ds(r)}</h2>
     <table class="k"><tr><th>Tipo</th><th>Elemento</th><th>Divinità</th><th>Via alchemica</th></tr><tr><td>${v(r, 'tipo')}</td><td>${v(r, 'elemento')}</td><td>${v(r, 'divinita')}</td><td>${v(r, 'via')}</td></tr>
-    <tr><th>Rarità</th><th>Valore in rame</th><th>Continente</th><th>Luogo</th></tr><tr><td>${v(r, 'rarita')}</td><td>${r.valore ?? '—'}</td><td>${v(r, 'continente')}</td><td>${v(r, 'luogo')}</td></tr></table>
+    <tr><th>Rarità</th><th>Valore in rame</th><th>Continente</th><th>Luogo</th></tr><tr><td>${v(r, 'rarita')}</td><td>${r.valore ?? '—'}</td><td>${v(r, 'continente')}</td><td>${v(r, 'luogo')}</td></tr></table></td></tr></table>
     ${[['Descrizione', 'descrizione'], ['Aspetto', 'aspetto'], ['Domini', 'domini'], ['Note', 'note'], ['Referente', 'referente']].filter(([, k]) => r[k]).map(([t, k]) => `<p><b>${t}.</b> ${e(r[k]).replace(/\n/g, '<br>')}</p>`).join('') || '<p class="m">Descrizione da compilare.</p>'}</div>`).join('');
   return `<html><head><meta charset="utf-8"><style>
   body{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#16201f;line-height:1.45}
@@ -984,19 +992,23 @@ function pdf(L, titolo) {
   h3{font-family:Georgia,serif;font-size:14pt;color:#0d6a72;margin:14pt 0 6pt}
   table.i{width:100%;border-collapse:collapse;font-size:8.5pt}
   table.i th{background:#0d6a72;color:#fff;text-align:left;padding:4pt 5pt}
-  table.i td{padding:3pt 5pt;border-bottom:0.5pt solid #d6dedc;vertical-align:top}
+  table.i td{padding:3pt 5pt;border-bottom:0.5pt solid #d6dedc;vertical-align:middle}
+  table.i td.f{width:20pt;padding:2pt 2pt 2pt 3pt}
   td.n{text-align:right}
   .ds{font-family:Arial,sans-serif;font-size:7.5pt;font-weight:bold;color:#8a5a0c;background:#fbeed6;padding:1pt 4pt}
   .r{page-break-inside:avoid;border-top:1pt solid #d6dedc;padding:10pt 0 4pt}
-  .r h2{font-family:Georgia,serif;font-size:14pt;margin:0 0 6pt;color:#16201f}
-  table.k{width:100%;border-collapse:collapse;font-size:9pt;margin:0 0 6pt}
+  table.h{width:100%;border-collapse:collapse;margin:0 0 6pt}
+  td.hf{width:84pt;vertical-align:top;padding:0 10pt 0 0}
+  td.hd{vertical-align:top}
+  .r h2{font-family:Georgia,serif;font-size:14pt;margin:0 0 5pt;color:#16201f}
+  table.k{width:100%;border-collapse:collapse;font-size:9pt}
   table.k th{font-size:7pt;text-transform:uppercase;color:#0d6a72;text-align:left;padding:3pt 5pt 0;background:#f2f6f6;font-weight:bold}
   table.k td{padding:1pt 5pt 4pt;background:#f2f6f6;font-weight:bold;width:25%}
   p{margin:0 0 4pt}.m{color:#5d6b69;font-style:italic}
   .nb{page-break-before:always}
   </style></head><body>
   <h1>Archivio Reagenti</h1><p class="sub">Cronache della Rinascita · ${e(titolo)} · ${L.length} reagenti · aggiornato al ${oggi()}</p>
-  <h3>Riepilogo</h3><table class="i"><tr><th>Nome</th><th>Tipo</th><th>Elemento</th><th>Divinità</th><th>Via</th><th>Rarità</th><th>Valore</th></tr>${indice}</table>
+  <h3>Riepilogo</h3><table class="i"><tr><th></th><th>Nome</th><th>Tipo</th><th>Elemento</th><th>Divinità</th><th>Via</th><th>Rarità</th><th>Valore</th></tr>${indice}</table>
   <h3 class="nb">Schede</h3>${schede}</body></html>`;
 }
 async function esporta(tipo) {
