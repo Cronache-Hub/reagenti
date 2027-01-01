@@ -472,6 +472,33 @@ addEventListener('beforeunload', e => { if (Q.length && !qSalvata) { e.preventDe
  * via, rarita, valore, descrizione, aspetto, domini, referente, note, stato; "alias" = altri nomi).
  * Una scheda con lo stesso nome viene aggiornata (foto comprese restano), le altre vengono aggiunte.
  */
+// Foto in blocco: il nome del file (senza estensione) deve essere il nome della scheda. Sostituisce la foto che c'è.
+function importaFoto() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+  inp.onchange = async () => {
+    const files = [...inp.files]; if (!files.length) return;
+    const per = {}; Object.entries(S.reagenti).forEach(([id, r]) => { per[chiaveNome(r.nome)] = id; });
+    const trova = n => {
+      const k = chiaveNome(n); if (per[k]) return per[k];
+      const c = Object.keys(per).filter(x => x.length > 3 && (k.startsWith(x) || x.startsWith(k)));
+      return c.length === 1 ? per[c[0]] : null;
+    };
+    const ok = [], no = [];
+    files.forEach(f => { const id = trova(f.name.replace(/\.[^.]+$/, '')); id ? ok.push([id, f]) : no.push(f.name); });
+    if (!await conferma('Importare le foto?', `${ok.length} foto da mettere nelle schede (sostituiscono quelle vecchie)${no.length ? `<br><br>Senza scheda con lo stesso nome (saltate): ${no.map(esc).join(', ')}` : ''}`, 'Importa')) return;
+    let fatte = 0; toast(`Carico ${ok.length} foto…`);
+    for (const [id, f] of ok) {
+      let full, th;
+      try { full = await riduci(f, 1000, .8); th = await riduci(f, 220, .7, true); } catch (e) { no.push(f.name); continue; }
+      const r = S.reagenti[id]; if (!r) continue;
+      r.thumb = th; r.img = 'tmp:' + id; S.img[r.img] = full; render();
+      invia('salvaReagente', id, Object.assign(spoglio(r), { thumb: th }), { full: full.split(',')[1] }, { campi: CAMPI.map(c => c.k), padri: S.padri })
+        .then(res => { if (res.img && S.reagenti[id]) { S.reagenti[id].img = res.img; S.img[res.img] = full; } if (++fatte === ok.length) { salvaCache(); toast('Foto caricate'); } })
+        .catch(() => { });
+    }
+  };
+  inp.click();
+}
 const chiaveNome = x => norm(x).replace(/[^a-z0-9]/g, '');
 function importaFile() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
@@ -484,7 +511,7 @@ function importaFile() {
     const per = {}; for (const [id, r] of Object.entries(S.reagenti)) per[chiaveNome(r.nome)] = id;
     const trova = v => [v.nome, ...(v.alias || [])].map(chiaveNome).map(k => per[k]).find(Boolean);
     const agg = voci.filter(trova).length, nuove = voci.length - agg;
-    if (!await conferma('Importare il file?', `<b>${esc(f.name)}</b><br>${nuove} schede nuove, ${agg} da aggiornare (le foto già caricate restano).`, 'Importa')) return;
+    if (!await conferma('Importare il file?', `<b>${esc(f.name)}</b><br>${nuove} schede nuove, ${agg} da aggiornare${voci.some(v => v.foto) ? ' (le foto nel file sostituiscono quelle vecchie)' : ' (le foto già caricate restano)'}.`, 'Importa')) return;
     const tocc = [], foto = [];
     for (const v of voci) {
       let id = trova(v); const o = Object.assign({}, v); delete o.alias; delete o.img; delete o.thumb; delete o.foto;
@@ -674,6 +701,7 @@ $('#menu').onclick = () => {
     <div class="mh">Archivio</div>
     <button class="mi" data-m="voci">${IC.list}<span>Liste e categorie<br><small>Continenti, luoghi, tipi, elementi, divinità…</small></span></button>
     <button class="mi" data-m="agg">${IC.sync}<span>Aggiorna i dati</span></button>
+    <button class="mi" data-m="impfoto">${IC.list}<span>Importa foto<br><small>Scegli più immagini: ognuna va alla scheda con lo stesso nome</small></span></button>
     <button class="mi" data-m="imp">${IC.list}<span>Importa da file<br><small>Aggiunge o aggiorna schede da un file .json</small></span></button>
     <div class="mh">Impostazioni</div>
     <button class="mi" data-m="tema">${IC.moon}<span>Tema<br><small>${tema === 'dark' ? 'Scuro' : tema === 'light' ? 'Chiaro' : 'Come il telefono'}</small></span></button>
@@ -683,6 +711,7 @@ $('#menu').onclick = () => {
     if (m === 'pdf' || m === 'xlsx') { chiudiSheet(); esporta(m); }
     if (m === 'voci') { chiudiSheet(); apri({ v: 'voci' }); }
     if (m === 'imp') { chiudiSheet(); importaFile(); }
+    if (m === 'impfoto') { chiudiSheet(); importaFoto(); }
     if (m === 'tema') { const n = tema === '' ? 'light' : tema === 'light' ? 'dark' : ''; try { localStorage.setItem('cdr-reagenti-tema', n); } catch (e) { } applicaTema(); chiudiSheet(); $('#menu').click(); }
     if (m === 'agg') { chiudiSheet(); try { await ricarica(); render(); toast('Dati aggiornati'); } catch (e) { toast(msg(e)); } }
     if (m === 'esci') { chiudiSheet(); try { localStorage.removeItem('cdr-reagenti-pin'); localStorage.removeItem(CACHE); } catch (e) { } PIN = ''; askPin(); }
