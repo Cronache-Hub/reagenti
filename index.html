@@ -85,11 +85,11 @@ main{padding:16px max(3vw,14px) calc(110px + var(--sab));max-width:1200px;margin
 .rb{flex:1;display:grid;gap:1px}
 .rb strong{font-size:15.5px;font-weight:600;line-height:1.25}
 .rb small{font-size:12.5px;color:var(--mute);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rb .loc{justify-self:start;display:inline-flex;align-items:center;gap:4px;max-width:100%;margin:1px 0 2px;padding:2px 8px 2px 6px;border-radius:99px;font-size:11.5px;font-weight:600;line-height:1.3;color:hsl(var(--h) 45% 30%);background:hsl(var(--h) 55% 92%);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.rb .loc svg{width:12px;height:12px;flex:none}
-.rb .loc i{font-style:normal;font-weight:500;opacity:.85}
-.rb .loc.no{color:var(--mute);background:rgba(127,127,127,.12)}
-@media (prefers-color-scheme:dark){.rb .loc{color:hsl(var(--h) 60% 82%);background:hsl(var(--h) 35% 24%)}}
+.rb .loc{justify-self:start;display:inline-flex;align-items:center;gap:4px;max-width:100%;margin:3px 0 3px;padding:3px 10px 3px 7px;border-radius:99px;font-size:12.5px;font-weight:700;line-height:1.3;color:#fff;background:hsl(var(--h) 58% 36%);box-shadow:0 1px 2px rgb(0 0 0/.18);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rb .loc svg{width:13px;height:13px;flex:none}
+.rb .loc i{font-style:normal;font-weight:600;opacity:.92}
+.rb .loc.no{color:#fff;background:#8a8f8e;box-shadow:none}
+@media (prefers-color-scheme:dark){.rb .loc{color:#fff;background:hsl(var(--h) 55% 40%)}}
 .rb .ds{color:#9a6510;font-weight:600}
 :root[data-theme=dark] .rb .ds{color:var(--amb)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rb .ds{color:var(--amb)}}
@@ -657,7 +657,8 @@ const nFiltri = () => Object.values(S.filtri).reduce((a, x) => a + x.length, 0);
 
 /* ---------- lista ---------- */
 // provenienza: continente › sottoluogo, con un colore fisso per continente
-const tinta = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) % 360; return h; };
+const TINTE = { 'Elempos': 215, 'Arborea (Sud)': 130, 'Arborea (Nord)': 180, 'Oriente': 355 };
+const tinta = t => { if (t in TINTE) return TINTE[t]; let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) % 360; return h; };
 const PINI = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 function prov(r) {
   const c = vals(r, 'continente'), l = vals(r, 'luogo');
