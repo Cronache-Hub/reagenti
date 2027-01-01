@@ -1121,12 +1121,21 @@ function pdf(L, titolo) {
     ? `<img src="${e(r.thumb)}" width="${pt}" height="${pt}" style="width:${pt}pt;height:${pt}pt;display:block;border:0.5pt solid #c9d3d1">`
     : `<table cellspacing="0" cellpadding="0" style="width:${pt}pt;height:${pt}pt;border-collapse:collapse"><tr><td style="width:${pt}pt;height:${pt}pt;background:${col(r)}22;border:0.5pt solid ${col(r)}66;text-align:center;vertical-align:middle;font-family:Georgia,serif;font-size:${Math.round(pt * .45)}pt;color:${col(r)}">${e((String(r.nome).match(/[A-Za-zÀ-ÿ]/) || ['?'])[0].toUpperCase())}</td></tr></table>`;
   const ds = r => (raro(r) ? ' <span class="rr">raro</span>' : '') + (sint(r) ? ' <span class="sn">sintetico</span>' : '') + (r.stato === 'da sistemare' ? ' <span class="ds">da sistemare</span>' : '');
-  const indice = L.map(({ r }) => `<tr><td class="f">${foto(r, 20)}</td><td><b>${e(r.nome)}</b>${ds(r)}</td><td>${v(r, 'tipo')}</td><td>${v(r, 'elemento')}</td><td>${v(r, 'divinita')}</td><td>${v(r, 'via')}</td><td>${v(r, 'rarita')}</td><td class="n">${r.valore ?? '—'}</td></tr>`).join('');
-  const schede = L.map(({ r }) => `<div class="r"><table class="h" cellspacing="0" cellpadding="0"><tr><td class="hf">${foto(r, 84)}</td><td class="hd">
+  // raggruppo per continente (ordine dell'elenco continenti; senza continente in fondo)
+  const ordC = S.liste.continente || [];
+  const contDi = r => vals(r, 'continente')[0] || (S.padri.luogo || {})[vals(r, 'luogo')[0]] || '';
+  const gruppi = {}; L.forEach(x => (gruppi[contDi(x.r)] ||= []).push(x));
+  const chiavi = Object.keys(gruppi).sort((a, b) => (!a) - (!b) || ((ordC.indexOf(a) + 1 || 1e3) - (ordC.indexOf(b) + 1 || 1e3)) || a.localeCompare(b, 'it'));
+  chiavi.forEach(k => gruppi[k].sort((a, b) => a.r.nome.localeCompare(b.r.nome, 'it')));
+  const nomeC = k => k || 'Provenienza non indicata';
+  const riga = ({ r }) => `<tr><td class="f">${foto(r, 20)}</td><td><b>${e(r.nome)}</b>${ds(r)}</td><td>${v(r, 'tipo')}</td><td>${v(r, 'elemento')}</td><td>${v(r, 'divinita')}</td><td>${v(r, 'via')}</td><td>${v(r, 'rarita')}</td><td class="n">${r.valore ?? '—'}</td></tr>`;
+  const indice = chiavi.map(k => `<tr><td colspan="8" class="gc">${e(nomeC(k))} <span>· ${gruppi[k].length}</span></td></tr>` + gruppi[k].map(riga).join('')).join('');
+  const scheda = ({ r }) => `<div class="r"><table class="h" cellspacing="0" cellpadding="0"><tr><td class="hf">${foto(r, 84)}</td><td class="hd">
     <h2>${e(r.nome)}${ds(r)}</h2>
     <table class="k"><tr><th>Tipo</th><th>Elemento</th><th>Divinità</th><th>Via alchemica</th></tr><tr><td>${v(r, 'tipo')}</td><td>${v(r, 'elemento')}</td><td>${v(r, 'divinita')}</td><td>${v(r, 'via')}</td></tr>
     <tr><th>Rarità</th><th>Valore in rame</th><th>Continente</th><th>Luogo</th></tr><tr><td>${v(r, 'rarita')}</td><td>${r.valore ?? '—'}</td><td>${v(r, 'continente')}</td><td>${v(r, 'luogo')}</td></tr></table></td></tr></table>
-    ${[['Descrizione', 'descrizione'], ['Aspetto', 'aspetto'], ['Domini', 'domini'], ['Note', 'note'], ['Referente', 'referente']].filter(([, k]) => r[k]).map(([t, k]) => `<p><b>${t}.</b> ${e(r[k]).replace(/\n/g, '<br>')}</p>`).join('') || '<p class="m">Descrizione da compilare.</p>'}</div>`).join('');
+    ${[['Descrizione', 'descrizione'], ['Aspetto', 'aspetto'], ['Domini', 'domini'], ['Note', 'note'], ['Referente', 'referente']].filter(([, k]) => r[k]).map(([t, k]) => `<p><b>${t}.</b> ${e(r[k]).replace(/\n/g, '<br>')}</p>`).join('') || '<p class="m">Descrizione da compilare.</p>'}</div>`;
+  const schede = chiavi.map((k, i) => `<h2 class="cont${i ? ' nb' : ''}">${e(nomeC(k))}<span> · ${gruppi[k].length} ${W().tanti}</span></h2>` + gruppi[k].map(scheda).join('')).join('');
   return `<html><head><meta charset="utf-8"><style>
   body{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#16201f;line-height:1.45}
   h1{font-family:Georgia,serif;font-size:26pt;color:#0d6a72;margin:0 0 4pt}
@@ -1150,10 +1159,13 @@ function pdf(L, titolo) {
   table.k td{padding:1pt 5pt 4pt;background:#f2f6f6;font-weight:bold;width:25%}
   p{margin:0 0 4pt}.m{color:#5d6b69;font-style:italic}
   .nb{page-break-before:always}
+  td.gc{background:#e3eeee;color:#0d6a72;font-family:Georgia,serif;font-size:11pt;font-weight:bold;padding:6pt 5pt 4pt;border-bottom:1pt solid #0d6a72}
+  td.gc span,h2.cont span{font-family:Arial,sans-serif;font-size:8.5pt;font-weight:normal;color:#5d6b69}
+  h2.cont{font-family:Georgia,serif;font-size:20pt;color:#0d6a72;margin:0 0 6pt;padding:0 0 5pt;border-bottom:2pt solid #d48f1f}
   </style></head><body>
   <h1>Archivio ${W().titolo}</h1><p class="sub">Cronache della Rinascita · ${e(titolo)} · ${L.length} ${W().tanti} · aggiornato al ${oggi()}</p>
   <h3>Riepilogo</h3><table class="i"><tr><th></th><th>Nome</th><th>Tipo</th><th>Elemento</th><th>Divinità</th><th>Via</th><th>Rarità</th><th>Valore</th></tr>${indice}</table>
-  <h3 class="nb">Schede</h3>${schede}</body></html>`;
+  <div class="nb"></div>${schede}</body></html>`;
 }
 async function esporta(tipo) {
   if (!navigator.onLine || !S.on) return toast('Per esportare serve la connessione');
