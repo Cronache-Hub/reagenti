@@ -387,7 +387,7 @@ const gcall = GAS ? (fn, ...a) => new Promise((ok, ko) => google.script.run.with
     let r;
     try { r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, args: a }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow' }); }
     catch (e) { throw new Error('NetworkError: ' + (e && e.message || e)); }
-    if (!r.ok) throw new Error('NetworkError: HTTP ' + r.status);
+    if (!r.ok) throw new Error('Errore del server (HTTP ' + r.status + ')');
     const x = await r.json();
     if (!x.ok) throw new Error(x.err || 'errore');
     return x.res;
@@ -419,11 +419,14 @@ function online(ok) {
 // Le modifiche compaiono subito sullo schermo e partono verso Drive in sottofondo, una alla volta.
 // Senza connessione restano in coda (anche chiudendo l'app) e partono appena torna la rete.
 const CODA = 'cdr-reagenti-coda';
-const Q = (() => { try { return (JSON.parse(localStorage.getItem(CODA) || '[]') || []).map(j => ({ fn: j.fn, args: j.args })); } catch (e) { return []; } })();
+const Q = (() => { try { return (JSON.parse(localStorage.getItem(CODA) || '[]') || []).filter(j => j && j.fn && JSON.stringify(j.args || []).length < 200000).map(j => ({ fn: j.fn, args: j.args })); } catch (e) { return []; } })();
 let qGo = false, qSalvata = true;
-function salvaCoda() { try { localStorage.setItem(CODA, JSON.stringify(Q.map(j => ({ fn: j.fn, args: j.args })))); qSalvata = true; } catch (e) { qSalvata = false; } }
+function salvaCoda() {
+  const piccole = Q.filter(j => JSON.stringify(j.args).length < 200000).map(j => ({ fn: j.fn, args: j.args }));
+  try { localStorage.setItem(CODA, JSON.stringify(piccole)); qSalvata = piccole.length === Q.length; } catch (e) { qSalvata = false; try { localStorage.removeItem(CODA); } catch (x) { } }
+}
 function invia(fn, ...args) { return new Promise((ok, ko) => { Q.push({ fn, args, ok, ko }); salvaCoda(); online(); pompa(); }); }
-const diRete = e => !navigator.onLine || /network|connection|http 0|timeout|timed out|failed to fetch|offline|NetworkError/i.test(msg(e));
+const diRete = e => !navigator.onLine || /networkerror|connection|timeout|timed out|failed to fetch|offline/i.test(msg(e));
 async function pompa() {
   if (qGo || !Q.length) return; qGo = true;
   let ricaricare = false;
@@ -435,7 +438,9 @@ async function pompa() {
       if (j.ok) j.ok(res); else ricaricare = true; // modifica rimasta da una sessione precedente
       online(true);
     } catch (e) {
-      if (diRete(e)) { qGo = false; online(false); setTimeout(pompa, 20000); return; } // riprovo più tardi
+      // senza rete si riprova più tardi; ma dopo 6 tentativi falliti la modifica si scarta, così non blocca le altre
+      j.prove = (j.prove || 0) + 1;
+      if (diRete(e) && j.prove < 6) { qGo = false; online(false); setTimeout(pompa, 20000); return; }
       toast('Non salvato: ' + msg(e)); ricaricare = true; if (j.ko) j.ko(e);
     }
     Q.shift(); salvaCoda(); online();
