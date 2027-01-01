@@ -561,8 +561,8 @@ function importaFile() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
   inp.onchange = async () => {
     const f = inp.files[0]; if (!f) return;
-    let voci;
-    try { voci = JSON.parse(await f.text()); if (!Array.isArray(voci)) voci = voci.schede || voci.reagenti || []; voci = voci.filter(v => v && v.nome); }
+    let voci, extra = {};
+    try { voci = JSON.parse(await f.text()); if (!Array.isArray(voci)) { extra = voci; voci = voci.schede || voci.reagenti || []; } voci = voci.filter(v => v && v.nome); }
     catch (e) { return toast('Il file non è leggibile'); }
     if (!voci.length) return toast('Nel file non ci sono schede');
     const per = {}; for (const [id, r] of Object.entries(S.reagenti)) per[chiaveNome(r.nome)] = id;
@@ -570,6 +570,11 @@ function importaFile() {
     const agg = voci.filter(trova).length, nuove = voci.length - agg;
     if (!await conferma('Importare il file?', `<b>${esc(f.name)}</b><br>${nuove} schede nuove, ${agg} da aggiornare${voci.some(v => v.foto) ? ' (le foto nel file sostituiscono quelle vecchie)' : ' (le foto già caricate restano)'}.`, 'Importa')) return;
     const tocc = [], foto = [];
+    // struttura facoltativa nel file: luoghi → continente, continenti e luoghi da togliere dai menu
+    const addL = (k, x) => { if (x && !(S.liste[k] = S.liste[k] || []).includes(x)) S.liste[k].push(x); };
+    for (const [l, c] of Object.entries(extra.luoghi || {})) { addL('luogo', l); addL('continente', c); S.padri.luogo[l] = c; }
+    (extra.togliContinenti || []).forEach(c => { S.liste.continente = (S.liste.continente || []).filter(x => x !== c); });
+    (extra.togliLuoghi || []).forEach(l => { S.liste.luogo = (S.liste.luogo || []).filter(x => x !== l); delete S.padri.luogo[l]; });
     for (const v of voci) {
       let id = trova(v); const o = Object.assign({}, v); delete o.alias; delete o.img; delete o.thumb; delete o.foto;
       if (id) S.reagenti[id] = Object.assign({}, S.reagenti[id], o);
