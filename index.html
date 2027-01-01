@@ -462,6 +462,40 @@ function vecchioScript(patch, conListe) {
 const spoglio = r => { const o = Object.assign({}, r); delete o.thumb; delete o.img; delete o.agg; return o; };
 addEventListener('beforeunload', e => { if (Q.length && !qSalvata) { e.preventDefault(); e.returnValue = ''; } });
 
+/* ---------- importazione da file ----------
+ * Un file .json con un elenco di schede (nome, categoria, continente, luogo, tipo, elemento, divinita,
+ * via, rarita, valore, descrizione, aspetto, domini, referente, note, stato; "alias" = altri nomi).
+ * Una scheda con lo stesso nome viene aggiornata (foto comprese restano), le altre vengono aggiunte.
+ */
+const chiaveNome = x => norm(x).replace(/[^a-z0-9]/g, '');
+function importaFile() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    let voci;
+    try { voci = JSON.parse(await f.text()); if (!Array.isArray(voci)) voci = voci.schede || voci.reagenti || []; voci = voci.filter(v => v && v.nome); }
+    catch (e) { return toast('Il file non è leggibile'); }
+    if (!voci.length) return toast('Nel file non ci sono schede');
+    const per = {}; for (const [id, r] of Object.entries(S.reagenti)) per[chiaveNome(r.nome)] = id;
+    const trova = v => [v.nome, ...(v.alias || [])].map(chiaveNome).map(k => per[k]).find(Boolean);
+    const agg = voci.filter(trova).length, nuove = voci.length - agg;
+    if (!await conferma('Importare il file?', `<b>${esc(f.name)}</b><br>${nuove} schede nuove, ${agg} da aggiornare (le foto già caricate restano).`, 'Importa')) return;
+    const tocc = [];
+    for (const v of voci) {
+      let id = trova(v); const o = Object.assign({}, v); delete o.alias; delete o.img; delete o.thumb;
+      if (id) S.reagenti[id] = Object.assign({}, S.reagenti[id], o);
+      else { id = 'imp-' + chiaveNome(v.nome).slice(0, 24) + '-' + Math.random().toString(36).slice(2, 6); S.reagenti[id] = Object.assign({}, VUOTO, o); per[chiaveNome(v.nome)] = id; }
+      tocc.push(id);
+      for (const l of vals(o, 'luogo')) {
+        if (!S.liste.luogo.includes(l)) S.liste.luogo.push(l);
+        if (!S.padri.luogo[l]) S.padri.luogo[l] = vals(o, 'continente')[0] || '';
+      }
+      for (const c of CAMPI) vals(o, c.k).forEach(x => { if (!(S.liste[c.k] = S.liste[c.k] || []).includes(x)) S.liste[c.k].push(x); });
+    }
+    salva(tocc, true); render(); toast(`Importate ${tocc.length} schede`);
+  };
+  inp.click();
+}
 function askPin(m) {
   $('#fab').hidden = true;
   $('#view').innerHTML = `<div class="login"><h2>Archivio reagenti</h2><p class="muted" style="margin:0">${esc(m || 'Inserisci il codice di accesso.')}</p>
@@ -624,6 +658,7 @@ $('#menu').onclick = () => {
     <div class="mh">Archivio</div>
     <button class="mi" data-m="voci">${IC.list}<span>Liste e categorie<br><small>Continenti, luoghi, tipi, elementi, divinità…</small></span></button>
     <button class="mi" data-m="agg">${IC.sync}<span>Aggiorna i dati</span></button>
+    <button class="mi" data-m="imp">${IC.list}<span>Importa da file<br><small>Aggiunge o aggiorna schede da un file .json</small></span></button>
     <div class="mh">Impostazioni</div>
     <button class="mi" data-m="tema">${IC.moon}<span>Tema<br><small>${tema === 'dark' ? 'Scuro' : tema === 'light' ? 'Chiaro' : 'Come il telefono'}</small></span></button>
     <button class="mi" data-m="esci">${IC.key}<span>Cambia codice di accesso</span></button></div>`);
@@ -631,6 +666,7 @@ $('#menu').onclick = () => {
     const b = e.target.closest('.mi'); if (!b) return; const m = b.dataset.m;
     if (m === 'pdf' || m === 'xlsx') { chiudiSheet(); esporta(m); }
     if (m === 'voci') { chiudiSheet(); apri({ v: 'voci' }); }
+    if (m === 'imp') { chiudiSheet(); importaFile(); }
     if (m === 'tema') { const n = tema === '' ? 'light' : tema === 'light' ? 'dark' : ''; try { localStorage.setItem('cdr-reagenti-tema', n); } catch (e) { } applicaTema(); chiudiSheet(); $('#menu').click(); }
     if (m === 'agg') { chiudiSheet(); try { await ricarica(); render(); toast('Dati aggiornati'); } catch (e) { toast(msg(e)); } }
     if (m === 'esci') { chiudiSheet(); try { localStorage.removeItem('cdr-reagenti-pin'); localStorage.removeItem(CACHE); } catch (e) { } PIN = ''; askPin(); }
