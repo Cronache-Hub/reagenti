@@ -480,19 +480,30 @@ function importaFile() {
     const trova = v => [v.nome, ...(v.alias || [])].map(chiaveNome).map(k => per[k]).find(Boolean);
     const agg = voci.filter(trova).length, nuove = voci.length - agg;
     if (!await conferma('Importare il file?', `<b>${esc(f.name)}</b><br>${nuove} schede nuove, ${agg} da aggiornare (le foto già caricate restano).`, 'Importa')) return;
-    const tocc = [];
+    const tocc = [], foto = [];
     for (const v of voci) {
-      let id = trova(v); const o = Object.assign({}, v); delete o.alias; delete o.img; delete o.thumb;
+      let id = trova(v); const o = Object.assign({}, v); delete o.alias; delete o.img; delete o.thumb; delete o.foto;
       if (id) S.reagenti[id] = Object.assign({}, S.reagenti[id], o);
       else { id = 'imp-' + chiaveNome(v.nome).slice(0, 24) + '-' + Math.random().toString(36).slice(2, 6); S.reagenti[id] = Object.assign({}, VUOTO, o); per[chiaveNome(v.nome)] = id; }
       tocc.push(id);
+      // foto nel file (immagine grande + miniatura): si caricano dopo, una alla volta
+      if (typeof v.foto === 'string' && v.foto.startsWith('data:image')) foto.push([id, v.foto, typeof v.thumb === 'string' ? v.thumb : '']);
       for (const l of vals(o, 'luogo')) {
         if (!S.liste.luogo.includes(l)) S.liste.luogo.push(l);
         if (!S.padri.luogo[l]) S.padri.luogo[l] = vals(o, 'continente')[0] || '';
       }
       for (const c of CAMPI) vals(o, c.k).forEach(x => { if (!(S.liste[c.k] = S.liste[c.k] || []).includes(x)) S.liste[c.k].push(x); });
     }
-    salva(tocc, true); render(); toast(`Importate ${tocc.length} schede`);
+    salva(tocc, true); render(); toast(`Importate ${tocc.length} schede${foto.length ? `, carico ${foto.length} foto…` : ''}`);
+    let fatte = 0;
+    for (const [id, full, th] of foto) {
+      const r = S.reagenti[id]; if (!r) continue;
+      r.thumb = th; r.img = 'tmp:' + id; S.img[r.img] = full;
+      invia('salvaReagente', id, Object.assign(spoglio(r), { thumb: th }), { full: full.split(',')[1] }, { campi: CAMPI.map(c => c.k), padri: S.padri })
+        .then(res => { if (res.img && S.reagenti[id]) { S.reagenti[id].img = res.img; S.img[res.img] = full; } if (++fatte === foto.length) { salvaCache(); toast('Foto caricate'); } })
+        .catch(() => { });
+    }
+    if (foto.length) { salvaCache(); render(); }
   };
   inp.click();
 }
