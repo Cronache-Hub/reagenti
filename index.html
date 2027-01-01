@@ -1114,7 +1114,7 @@ function excel(L) {
 function liste() { const m = Math.max(...CAMPI.map(c => (S.liste[c.k] || []).length)); return [CAMPI.map(c => c.p), ...Array.from({ length: m }, (_, i) => CAMPI.map(c => (S.liste[c.k] || [])[i] || ''))]; }
 // PDF da stampare (es. per la regia): ogni reagente ha accanto la sua immagine,
 // o un riquadro con l'iniziale nel colore dell'elemento se la foto manca.
-function pdf(L, titolo) {
+function pdf(L, titolo, perContinente) {
   const e = esc, v = (r, k) => e(cellaX(r, k)) || '—';
   const col = r => ECOL[norm((r.elemento || [])[0])] || '#0d6a72';
   const foto = (r, pt) => r.thumb
@@ -1128,14 +1128,18 @@ function pdf(L, titolo) {
   const chiavi = Object.keys(gruppi).sort((a, b) => (!a) - (!b) || ((ordC.indexOf(a) + 1 || 1e3) - (ordC.indexOf(b) + 1 || 1e3)) || a.localeCompare(b, 'it'));
   chiavi.forEach(k => gruppi[k].sort((a, b) => a.r.nome.localeCompare(b.r.nome, 'it')));
   const nomeC = k => k || 'Provenienza non indicata';
-  const riga = ({ r }) => `<tr><td class="f">${foto(r, 20)}</td><td><b>${e(r.nome)}</b>${ds(r)}</td><td>${v(r, 'tipo')}</td><td>${v(r, 'elemento')}</td><td>${v(r, 'divinita')}</td><td>${v(r, 'via')}</td><td>${v(r, 'rarita')}</td><td class="n">${r.valore ?? '—'}</td></tr>`;
-  const indice = chiavi.map(k => `<tr><td colspan="8" class="gc">${e(nomeC(k))} <span>· ${gruppi[k].length}</span></td></tr>` + gruppi[k].map(riga).join('')).join('');
+  // etichetta di provenienza (solo nell'export completo, in ordine alfabetico)
+  const tag = r => { if (perContinente) return ''; const k = contDi(r), l = vals(r, 'luogo'); const h = tinta(k || '?');
+    return ` <span class="ct" style="color:hsl(${h},45%,28%);background:hsl(${h},55%,91%)">${e(nomeC(k))}${l.length ? ' › ' + e(l.join(', ')) : ''}</span>`; };
+  const riga = ({ r }) => `<tr><td class="f">${foto(r, 20)}</td><td><b>${e(r.nome)}</b>${ds(r)}${tag(r)}</td><td>${v(r, 'tipo')}</td><td>${v(r, 'elemento')}</td><td>${v(r, 'divinita')}</td><td>${v(r, 'via')}</td><td>${v(r, 'rarita')}</td><td class="n">${r.valore ?? '—'}</td></tr>`;
+  const tuttiAlfa = [...L].sort((a, b) => a.r.nome.localeCompare(b.r.nome, 'it'));
+  const indice = !perContinente ? tuttiAlfa.map(riga).join('') : chiavi.map(k => `<tr><td colspan="8" class="gc">${e(nomeC(k))} <span>· ${gruppi[k].length}</span></td></tr>` + gruppi[k].map(riga).join('')).join('');
   const scheda = ({ r }) => `<div class="r"><table class="h" cellspacing="0" cellpadding="0"><tr><td class="hf">${foto(r, 84)}</td><td class="hd">
-    <h2>${e(r.nome)}${ds(r)}</h2>
+    <h2>${e(r.nome)}${ds(r)}${tag(r)}</h2>
     <table class="k"><tr><th>Tipo</th><th>Elemento</th><th>Divinità</th><th>Via alchemica</th></tr><tr><td>${v(r, 'tipo')}</td><td>${v(r, 'elemento')}</td><td>${v(r, 'divinita')}</td><td>${v(r, 'via')}</td></tr>
     <tr><th>Rarità</th><th>Valore in rame</th><th>Continente</th><th>Luogo</th></tr><tr><td>${v(r, 'rarita')}</td><td>${r.valore ?? '—'}</td><td>${v(r, 'continente')}</td><td>${v(r, 'luogo')}</td></tr></table></td></tr></table>
     ${[['Descrizione', 'descrizione'], ['Aspetto', 'aspetto'], ['Domini', 'domini'], ['Note', 'note'], ['Referente', 'referente']].filter(([, k]) => r[k]).map(([t, k]) => `<p><b>${t}.</b> ${e(r[k]).replace(/\n/g, '<br>')}</p>`).join('') || '<p class="m">Descrizione da compilare.</p>'}</div>`;
-  const schede = chiavi.map((k, i) => `<h2 class="cont${i ? ' nb' : ''}">${e(nomeC(k))}<span> · ${gruppi[k].length} ${W().tanti}</span></h2>` + gruppi[k].map(scheda).join('')).join('');
+  const schede = !perContinente ? tuttiAlfa.map(scheda).join('') : chiavi.map((k, i) => `<h2 class="cont${i ? ' nb' : ''}">${e(nomeC(k))}<span> · ${gruppi[k].length} ${W().tanti}</span></h2>` + gruppi[k].map(scheda).join('')).join('');
   return `<html><head><meta charset="utf-8"><style>
   body{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#16201f;line-height:1.45}
   h1{font-family:Georgia,serif;font-size:26pt;color:#0d6a72;margin:0 0 4pt}
@@ -1159,6 +1163,7 @@ function pdf(L, titolo) {
   table.k td{padding:1pt 5pt 4pt;background:#f2f6f6;font-weight:bold;width:25%}
   p{margin:0 0 4pt}.m{color:#5d6b69;font-style:italic}
   .nb{page-break-before:always}
+  .ct{font-family:Arial,sans-serif;font-size:7.5pt;font-weight:bold;padding:1pt 5pt;white-space:nowrap}
   td.gc{background:#e3eeee;color:#0d6a72;font-family:Georgia,serif;font-size:11pt;font-weight:bold;padding:6pt 5pt 4pt;border-bottom:1pt solid #0d6a72}
   td.gc span,h2.cont span{font-family:Arial,sans-serif;font-size:8.5pt;font-weight:normal;color:#5d6b69}
   h2.cont{font-family:Georgia,serif;font-size:20pt;color:#0d6a72;margin:0 0 6pt;padding:0 0 5pt;border-bottom:2pt solid #d48f1f}
@@ -1184,7 +1189,7 @@ async function esporta(tipo) {
   const nome = `${W().titolo} ${new Date().toLocaleDateString('it-IT').replace(/\//g, '-')}`;
   const s = sheet(tipo === 'pdf' ? 'Preparo il PDF…' : 'Preparo il file Excel…', `<div class="wait"><div class="spin"></div><p class="muted" style="margin:0">Può volerci qualche secondo.</p></div>`);
   try {
-    const res = await gcall('esporta', PIN, tipo, nome, tipo === 'pdf' ? pdf(L, titolo) : excel(L));
+    const res = await gcall('esporta', PIN, tipo, nome, tipo === 'pdf' ? pdf(L, titolo, L !== tutti) : excel(L));
     const bin = atob(res.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     const url = URL.createObjectURL(new Blob([u8], { type: res.tipo }));
     sheet('File pronto', `<p style="margin:0"><b>${esc(res.nome)}</b> · ${L.length} ${W().tanti}</p>
