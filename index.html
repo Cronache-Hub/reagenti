@@ -90,7 +90,9 @@ main{padding:16px max(3vw,14px) calc(110px + var(--sab));max-width:1200px;margin
 .rb .loc i{font-style:normal;font-weight:600;opacity:.92}
 .rb .loc.no{color:#fff;background:#8a8f8e;box-shadow:none}
 @media (prefers-color-scheme:dark){.rb .loc{color:#fff;background:hsl(var(--h) 55% 40%)}}
-.rb .ds{color:#9a6510;font-weight:600}
+.rb .ds{justify-self:start;color:#fff!important;background:#e0162b;font-weight:800;font-size:12px;padding:2px 9px;border-radius:99px;letter-spacing:.02em}
+.rc.dsr{background:color-mix(in srgb,#ff1f3d 12%,var(--card))!important;box-shadow:0 0 0 2px #e0162b,var(--shadow);animation:none}
+.rc.dsr::before{background:#e0162b;width:6px}
 :root[data-theme=dark] .rb .ds{color:var(--amb)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rb .ds{color:var(--amb)}}
 .rv{flex:none;display:grid;justify-items:end;gap:4px;text-align:right}
@@ -669,8 +671,8 @@ function prov(r) {
 function card({ id, r }) {
   const sub = [vals(r, 'tipo').join('/'), vals(r, 'elemento').join('/'), r.divinita].filter(Boolean).join(' · ');
   const th = (r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy">` : iniz(r.nome)) + (sint(r) ? `<span class="bdg" title="Sintetico">${IC.sint}</span>` : '');
-  return `<button class="rc${raro(r) ? ' raro-bg' : ''}" data-id="${esc(id)}" style="${look(r)}"><span class="th">${th}</span>
-    <span class="rb"><strong>${esc(r.nome)}</strong>${prov(r)}<small>${esc(sub || '—')}</small>${r.stato === 'da sistemare' ? '<small class="ds">Da sistemare</small>' : r.via ? `<small>${esc(r.via)}</small>` : ''}</span>
+  return `<button class="rc${raro(r) ? ' raro-bg' : ''}${r.stato === 'da sistemare' ? ' dsr' : ''}" data-id="${esc(id)}" style="${look(r)}"><span class="th">${th}</span>
+    <span class="rb"><strong>${esc(r.nome)}</strong>${prov(r)}<small>${esc(sub || '—')}</small>${r.stato === 'da sistemare' ? '<small class="ds">⚠ Da sistemare</small>' : r.via ? `<small>${esc(r.via)}</small>` : ''}</span>
     <span class="rv">${r.rarita ? `<span class="rar ${raro(r) ? 'raro' : ''}">${raro(r) ? IC.stella : ''}${esc(r.rarita)}</span>` : ''}${r.valore != null ? `<b>${r.valore}<small>MR</small></b>` : ''}</span></button>`;
 }
 function render() {
@@ -845,10 +847,10 @@ function drawDet(f) {
   f.innerHTML = `<div class="fbar"><button class="rb2" data-b aria-label="Indietro">${IC.back}</button><div class="t">${esc(r.nome)}</div>${editor() ? `<button class="rb2" data-e aria-label="Modifica">${IC.edit}</button>` : ''}</div>
   <div class="fin" style="${look(r)}">${hero}
     <h1 class="dname">${esc(r.nome)}</h1>
-    <div class="dsub">${catOf(r) === 'materiale' ? '<span class="tag mat">Materiale speciale</span>' : ''}${raro(r) ? `<span class="tag rr raro-bg">${IC.stella}Raro</span>` : ''}${sint(r) ? `<span class="tag sint">${IC.sint}Sintetico</span>` : ''}${r.stato === 'da sistemare' ? '<span class="tag">Da sistemare</span>' : ''}${r.referente ? `<span>Referente: <b>${esc(r.referente)}</b></span>` : ''}</div>
+    <div class="dsub">${catOf(r) === 'materiale' ? '<span class="tag mat">Materiale speciale</span>' : ''}${raro(r) ? `<span class="tag rr raro-bg">${IC.stella}Raro</span>` : ''}${sint(r) ? `<span class="tag sint">${IC.sint}Sintetico</span>` : ''}${r.stato === 'da sistemare' ? '<span class="tag" style="background:#e0162b;color:#fff;font-weight:800">⚠ Da sistemare</span>' : ''}${r.referente ? `<span>Referente: <b>${esc(r.referente)}</b></span>` : ''}</div>
     <div class="box${raro(r) ? ' raro-bg' : ''}">${cella(CF.tipo)}${cella(CF.elemento)}${cella(CF.divinita)}${cella(CF.via)}${cella(CF.rarita)}
       <div><small>Valore in rame</small><span class="money">${r.valore != null ? r.valore + ' <span class="muted small">MR</span>' : '<span class="nv">—</span>'}</span></div>${cella(CF.continente)}${cella(CF.luogo)}</div>
-    ${sez('Descrizione', r.descrizione)}${sez('Aspetto', r.aspetto)}${sez('Domini', r.domini)}${sez('Note', r.note, 'note')}
+    ${sez('Descrizione', r.descrizione)}${sez('Aspetto', r.aspetto)}${sez('Essenze', r.domini)}${sez('Note', r.note, 'note')}
     ${!r.descrizione && !r.aspetto ? '<p class="muted">Descrizione e aspetto ancora da compilare.</p>' : ''}
     ${prev || next ? `<div class="nav2">${prev ? `<button data-go="${esc(prev)}"><small>‹ Precedente</small><span>${esc(S.reagenti[prev].nome)}</span></button>` : '<span style="flex:1"></span>'}${next ? `<button class="r" data-go="${esc(next)}"><small>Successivo ›</small><span>${esc(S.reagenti[next].nome)}</span></button>` : '<span style="flex:1"></span>'}</div>` : ''}
   </div>`;
@@ -890,7 +892,7 @@ function drawEdit(f) {
     <h4 class="fh">Testi</h4>
     <section class="fcard"><div class="fx2"><span>Descrizione</span><textarea class="big" data-f="descrizione" placeholder="Cos'è, da dove viene, come si usa, effetti in gioco…">${esc(r.descrizione)}</textarea></div>
       <div class="fx2"><span>Aspetto (come si rappresenta in gioco)</span><textarea data-f="aspetto" rows="2" placeholder="Es. polvere blu in una fiala">${esc(r.aspetto)}</textarea></div>
-      <div class="fx2"><span>Domini</span><input type="text" data-f="domini" value="${esc(r.domini)}" placeholder="Es. Forgia, Sopravvivenza"></div>
+      <div class="fx2"><span>Essenze</span><input type="text" data-f="domini" value="${esc(r.domini)}" placeholder="Es. Calore, Vigore, Integrità"></div>
       <div class="fx2"><span>Note interne</span><textarea data-f="note" rows="3" placeholder="Dubbi, cose da decidere…">${esc(r.note)}</textarea></div></section>
     <h4 class="fh">Altro</h4>
     <section class="fcard"><div class="fx2"><span>Referente</span><input type="text" data-f="referente" value="${esc(r.referente)}" placeholder="Es. LUCA"></div>
@@ -1161,7 +1163,7 @@ function sceglPadre(c, v, titolo, escludi) {
 /* ---------- esportazione in PDF ed Excel ---------- */
 // Il file lo prepara lo script su Drive (cartella "Esportazioni"); qui si scarica.
 const oggi = () => new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
-const COLX = [['nome', 'Nome', 190], ['stato', 'Scheda', 90], ['continente', 'Continente', 120], ['luogo', 'Luogo', 120], ['tipo', 'Tipo', 85], ['elemento', 'Elemento', 95], ['divinita', 'Divinità', 95], ['via', 'Via alchemica', 105], ['rarita', 'Rarità', 70], ['valore', 'Valore in rame', 80], ['descrizione', 'Descrizione', 380], ['aspetto', 'Aspetto', 220], ['domini', 'Domini', 140], ['referente', 'Referente', 90], ['note', 'Note', 240]];
+const COLX = [['nome', 'Nome', 190], ['stato', 'Scheda', 90], ['continente', 'Continente', 120], ['luogo', 'Luogo', 120], ['tipo', 'Tipo', 85], ['elemento', 'Elemento', 95], ['divinita', 'Divinità', 95], ['via', 'Via alchemica', 105], ['rarita', 'Rarità', 70], ['valore', 'Valore in rame', 80], ['descrizione', 'Descrizione', 380], ['aspetto', 'Aspetto', 220], ['domini', 'Essenze', 140], ['referente', 'Referente', 90], ['note', 'Note', 240]];
 const cellaX = (r, k) => k === 'valore' ? (r.valore ?? '') : k === 'stato' ? (r.stato === 'da sistemare' ? 'Da sistemare' : 'Completa') : Array.isArray(r[k]) ? r[k].join(', ') : (r[k] ?? '');
 function excel(L) {
   const righe = [COLX.map(x => x[1]), ...L.map(({ r }) => COLX.map(([k]) => cellaX(r, k)))];
@@ -1198,7 +1200,7 @@ function pdf(L, titolo, perContinente) {
     <h2>${e(r.nome)}${ds(r)}${tag(r)}</h2>
     <table class="k"><tr><th>Tipo</th><th>Elemento</th><th>Divinità</th><th>Via alchemica</th></tr><tr><td>${v(r, 'tipo')}</td><td>${v(r, 'elemento')}</td><td>${v(r, 'divinita')}</td><td>${v(r, 'via')}</td></tr>
     <tr><th>Rarità</th><th>Valore in rame</th><th>Continente</th><th>Luogo</th></tr><tr><td>${v(r, 'rarita')}</td><td>${r.valore ?? '—'}</td><td>${v(r, 'continente')}</td><td>${v(r, 'luogo')}</td></tr></table></td></tr></table>
-    ${[['Descrizione', 'descrizione'], ['Aspetto', 'aspetto'], ['Domini', 'domini'], ['Note', 'note'], ['Referente', 'referente']].filter(([, k]) => r[k]).map(([t, k]) => `<p><b>${t}.</b> ${e(r[k]).replace(/\n/g, '<br>')}</p>`).join('') || '<p class="m">Descrizione da compilare.</p>'}</div>`;
+    ${[['Descrizione', 'descrizione'], ['Aspetto', 'aspetto'], ['Essenze', 'domini'], ['Note', 'note'], ['Referente', 'referente']].filter(([, k]) => r[k]).map(([t, k]) => `<p><b>${t}.</b> ${e(r[k]).replace(/\n/g, '<br>')}</p>`).join('') || '<p class="m">Descrizione da compilare.</p>'}</div>`;
   const schede = !perContinente ? tuttiAlfa.map(scheda).join('') : chiavi.map((k, i) => `<h2 class="cont${i ? ' nb' : ''}">${e(nomeC(k))}<span> · ${gruppi[k].length} ${W().tanti}</span></h2>` + gruppi[k].map(scheda).join('')).join('');
   return `<html><head><meta charset="utf-8"><style>
   body{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#16201f;line-height:1.45}
@@ -1210,7 +1212,7 @@ function pdf(L, titolo, perContinente) {
   table.i td{padding:3pt 5pt;border-bottom:0.5pt solid #d6dedc;vertical-align:middle}
   table.i td.f{width:20pt;padding:2pt 2pt 2pt 3pt}
   td.n{text-align:right}
-  .ds{font-family:Arial,sans-serif;font-size:7.5pt;font-weight:bold;color:#8a5a0c;background:#fbeed6;padding:1pt 4pt}
+  .ds{font-family:Arial,sans-serif;font-size:7.5pt;font-weight:bold;color:#fff;background:#e0162b;padding:1pt 4pt}
   .rr{font-family:Arial,sans-serif;font-size:7.5pt;font-weight:bold;color:#7a4f08;background:#fff3cf;padding:1pt 4pt}
   .sn{font-family:Arial,sans-serif;font-size:7.5pt;font-weight:bold;color:#4b2a85;background:#ece4fb;padding:1pt 4pt}
   .r{page-break-inside:avoid;border-top:1pt solid #d6dedc;padding:10pt 0 4pt}
